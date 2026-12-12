@@ -1,0 +1,26 @@
+From: Mathias Boulay <mathiasboulay@free.fr>
+Subject: [PATCH] DeviceAsWebcam: increase compression quality whenever possible
+
+(m)jpeg compression artifacts and sensor size influence noise.
+On slower streams (<=30fps), we can afford to bump the compression quality, reducing said noise
+---
+Index: interface/jni/Encoder.cpp
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/interface/jni/Encoder.cpp b/interface/jni/Encoder.cpp
+--- a/interface/jni/Encoder.cpp	(revision 038bbac726a15a81412234a5be7d9b5c477f730b)
++++ b/interface/jni/Encoder.cpp	(revision 7465c49130a7939df5bd0988cb83b2e5f634fc78)
+@@ -183,6 +183,11 @@
+         return 0;
+     }
+ 
++    if (mConfig.fps <= 30) {
++        // The default value is 75, which is fine for 60fps streams
++        jpeg_set_quality(cInfo.get(), 85, TRUE);
++    }
++
+     jpeg_set_colorspace(cInfo.get(), JCS_YCbCr);
+     if (checkError("Error configuring color space", jpegErrorInfo)) {
+         return 0;
